@@ -3,6 +3,16 @@ fifo
 lru
 optimal
 page_replacement
+*.class
+
+# Compiled IPC C and C++ binaries
+dining_philosophers
+monitor_demo
+mutual_exclusion
+producer_consumer
 
 # Test file
 *.txt
+
+# TypeScript
+node_modules
