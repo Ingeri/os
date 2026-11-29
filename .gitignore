@@ -1,0 +1,8 @@
+# Compiled executables
+fifo
+lru
+optimal
+page_replacement
+
+# Test file
+*.txt
