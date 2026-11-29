@@ -1,0 +1,15 @@
+{
+  "name": "interprocess-communication-typescript-demos",
+  "private": true,
+  "scripts": {
+    "producer-consumer": "tsx ProducerConsumerDemo/producer_consumer.ts",
+    "dining-philosophers": "tsx DiningPhilosophers/dining_philosophers.ts",
+    "mutual-exclusion": "tsx MutualExclusionDemo/mutual_exclusion.ts",
+    "monitor": "tsx MonitorDemo/monitor_demo.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
