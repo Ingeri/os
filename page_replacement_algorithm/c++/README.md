@@ -10,8 +10,9 @@ three standalone simulators and one program that compares them:
 | `optimal.cpp` | Optimal future-use replacement |
 | `page_replacement.cpp` | Runs and compares all three |
 
-`pra.hpp` contains the shared implementation. The small `.cpp` files select
-which algorithm to run; each program is compiled separately.
+`pra.hpp` handles shared input and output. Policy implementations live in
+`fifo_algorithm.hpp`, `lru_algorithm.hpp`, and `optimal_algorithm.hpp`; each
+entrypoint calls the selected policy. Each program is compiled separately.
 
 ## Build and run
 

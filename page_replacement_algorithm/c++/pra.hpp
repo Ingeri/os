@@ -73,72 +73,18 @@ inline const char* algorithmName(Algorithm algorithm) {
     return "Unknown";
 }
 
+#include "fifo_algorithm.hpp"
+#include "lru_algorithm.hpp"
+#include "optimal_algorithm.hpp"
+
 inline Result simulate(const std::vector<int>& pages, int frame_count,
                        Algorithm algorithm, bool show_trace) {
-    std::vector<int> frames(static_cast<std::size_t>(frame_count), EMPTY);
-    std::vector<int> last_used(static_cast<std::size_t>(frame_count), -1);
-    int next_index = 0;
-    int hits = 0;
-    int faults = 0;
-
-    if (show_trace) std::cout << "\n--- " << algorithmName(algorithm) << " Trace ---\n";
-    for (std::size_t step = 0; step < pages.size(); ++step) {
-        const int page = pages[step];
-        const int hit_index = findIndex(frames, page);
-        const bool is_hit = hit_index != -1;
-
-        if (is_hit) {
-            ++hits;
-            if (algorithm == Algorithm::LRU) last_used[hit_index] = static_cast<int>(step);
-        } else {
-            ++faults;
-            int target = -1;
-
-            if (algorithm == Algorithm::FIFO) {
-                target = next_index;
-                next_index = (next_index + 1) % frame_count;
-            } else {
-                target = findIndex(frames, EMPTY);
-                if (target == -1 && algorithm == Algorithm::LRU) {
-                    target = 0;
-                    for (int i = 1; i < frame_count; ++i) {
-                        if (last_used[i] < last_used[target]) target = i;
-                    }
-                } else if (target == -1) {
-                    int farthest_use = -1;
-                    for (int i = 0; i < frame_count; ++i) {
-                        int next_use = static_cast<int>(pages.size());
-                        for (std::size_t j = step + 1; j < pages.size(); ++j) {
-                            if (pages[j] == frames[i]) {
-                                next_use = static_cast<int>(j);
-                                break;
-                            }
-                        }
-                        if (next_use == static_cast<int>(pages.size())) {
-                            target = i;
-                            break;
-                        }
-                        if (next_use > farthest_use) {
-                            farthest_use = next_use;
-                            target = i;
-                        }
-                    }
-                }
-            }
-
-            frames[target] = page;
-            if (algorithm == Algorithm::LRU) last_used[target] = static_cast<int>(step);
-        }
-
-        if (show_trace) {
-            std::cout << "Step " << std::setw(2) << step + 1 << " | Page "
-                      << std::setw(2) << page << " | ";
-            printFrames(frames);
-            std::cout << " | " << (is_hit ? "Hit" : "Fault") << '\n';
-        }
+    switch (algorithm) {
+        case Algorithm::FIFO: return simulateFifo(pages, frame_count, show_trace);
+        case Algorithm::LRU: return simulateLru(pages, frame_count, show_trace);
+        case Algorithm::OPTIMAL: return simulateOptimal(pages, frame_count, show_trace);
     }
-
-    return {frames, hits, faults};
+    return {{}, 0, 0};
 }
 
 inline void printSummary(const char* name, const Result& result, int total) {
