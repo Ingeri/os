@@ -10,8 +10,9 @@ program which runs FIFO, LRU, and Optimal on the same input.
 | `optimal.js` | Optimal future-use replacement |
 | `page_replacement.js` | Runs and compares all three |
 
-The shared implementation is in `pra.js`; the entrypoint files choose a
-policy and pass the program's exit status back to Node.js.
+`pra.js` handles shared input and output. The policy implementations live in
+`fifo_algorithm.js`, `lru_algorithm.js`, and `optimal_algorithm.js`; the
+entrypoint files choose a policy and pass the exit status back to Node.js.
 
 ## Run
 
