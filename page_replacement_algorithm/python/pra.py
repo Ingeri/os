@@ -1,5 +1,9 @@
 import sys
 
+from fifo_algorithm import simulate as simulate_fifo
+from lru_algorithm import simulate as simulate_lru
+from optimal_algorithm import simulate as simulate_optimal
+
 EMPTY = -1
 
 
@@ -54,51 +58,21 @@ def print_frames(frames):
 
 
 def simulate(pages, frame_count, algorithm, show_trace=True):
-    frames = [EMPTY] * frame_count
-    last_used = [-1] * frame_count
-    next_index = 0
-    hits = 0
-    faults = 0
-
     name = "Optimal" if algorithm == "OPTIMAL" else algorithm
     if show_trace:
         print(f"\n--- {name} Trace ---")
-    for step, page in enumerate(pages):
-        hit_index = find_index(frames, page)
-        is_hit = hit_index != -1
 
-        if is_hit:
-            hits += 1
-            if algorithm == "LRU":
-                last_used[hit_index] = step
-        else:
-            faults += 1
-            if algorithm == "FIFO":
-                target = next_index
-                next_index = (next_index + 1) % frame_count
-            else:
-                target = find_index(frames, EMPTY)
-                if target == -1 and algorithm == "LRU":
-                    target = min(range(frame_count), key=last_used.__getitem__)
-                elif target == -1:
-                    farthest_use = -1
-                    for index, frame_page in enumerate(frames):
-                        try:
-                            next_use = pages.index(frame_page, step + 1)
-                        except ValueError:
-                            target = index
-                            break
-                        if next_use > farthest_use:
-                            farthest_use = next_use
-                            target = index
-            frames[target] = page
-            if algorithm == "LRU":
-                last_used[target] = step
-
+    def show_step(step, page, frames, is_hit):
         if show_trace:
             print(f"Step {step + 1:2d} | Page {page:2d} | {print_frames(frames)} | "
                   f"{'Hit' if is_hit else 'Fault'}")
-    return {"frames": frames, "hits": hits, "faults": faults}
+
+    policy = {
+        "FIFO": simulate_fifo,
+        "LRU": simulate_lru,
+        "OPTIMAL": simulate_optimal,
+    }[algorithm]
+    return policy(pages, frame_count, show_step)
 
 
 def print_standalone_summary(name, result, total):

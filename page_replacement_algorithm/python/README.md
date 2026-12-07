@@ -10,8 +10,9 @@ combined program that compares all three policies.
 | `optimal.py` | Optimal future-use replacement |
 | `page_replacement.py` | Runs and compares all three |
 
-`pra.py` contains the shared input, simulation, and output functions. Each
-small script imports the appropriate entrypoint from that module.
+`pra.py` contains shared input, trace display, and output functions. The policy
+implementations live in `fifo_algorithm.py`, `lru_algorithm.py`, and
+`optimal_algorithm.py`; the runner imports and calls the selected policy.
 
 ## Run
 
@@ -36,7 +37,7 @@ is used to represent an empty frame.
 
 ## Line-by-line source and function walkthrough
 
-### `pra.py`: input and frame helpers
+### `pra.py`: shared input and display helpers
 
 - `EMPTY = -1` is the frame-empty marker. `read_input()` reads standard input
   into whitespace-separated tokens; its nested `read_integer()` converts the
@@ -49,10 +50,10 @@ is used to represent an empty frame.
 - `print_frames(frames)` joins the frame values into a bracketed display,
   translating the `EMPTY` marker into a dot.
 
-### `simulate`: each reference and replacement choice
+### Policy implementation files
 
-`simulate(pages, frame_count, algorithm, show_trace=True)` implements the
-actual policy:
+Each policy file has its own `simulate(pages, frame_count, on_step)` function.
+The runner passes a callback for trace display. Their replacement rules are:
 
 1. Make lists for empty frames and LRU last-use steps. Initialize the FIFO
    circular index and both totals to zero.
@@ -76,7 +77,8 @@ status. `run_all()` runs FIFO, LRU, and Optimal and prints all summaries.
 ### Launcher scripts
 
 `fifo.py`, `lru.py`, and `optimal.py` import `run_standalone` and pass their
-algorithm name. `page_replacement.py` imports `run_all`. `SystemExit` uses the
+algorithm name. `page_replacement.py` imports `run_all`. The runner dispatches
+to the matching policy module. `SystemExit` uses the
 returned status as the script's exit code, so invalid input is visible to
 shell scripts.
 
