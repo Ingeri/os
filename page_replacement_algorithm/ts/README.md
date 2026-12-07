@@ -52,7 +52,7 @@ to mark an empty frame.
   or `-1`. `printFrames(frames)` turns the array into a display string and
   renders empty slots as dots.
 
-### `simulate`: the algorithm loop
+### Policy implementation files
 
 `simulate(pages, frameCount, algorithm, showTrace)` runs one policy:
 

@@ -1,6 +1,4 @@
-declare const require: (id: string) => {
-    readFileSync(fd: number, encoding: "utf8"): string;
-};
+declare const require: (id: string) => any;
 declare const process: {
     stdout: { write(text: string): void };
     stderr: { write(text: string): void };
@@ -8,6 +6,7 @@ declare const process: {
 declare const module: { exports: unknown };
 
 const fs = require("node:fs");
+const policies = { FIFO: require("./fifo_algorithm.ts"), LRU: require("./lru_algorithm.ts"), OPTIMAL: require("./optimal_algorithm.ts") };
 const EMPTY = -1;
 type Algorithm = "FIFO" | "LRU" | "OPTIMAL";
 type Input = { pages: number[]; frameCount: number };
@@ -59,68 +58,14 @@ function printFrames(frames: number[]): string {
 
 function simulate(pages: number[], frameCount: number, algorithm: Algorithm,
                   showTrace = true): Result {
-    const frames = Array<number>(frameCount).fill(EMPTY);
-    const lastUsed = Array<number>(frameCount).fill(-1);
-    let nextIndex = 0;
-    let hits = 0;
-    let faults = 0;
-
-    if (showTrace) {
-        console.log(`\n--- ${algorithm === "OPTIMAL" ? "Optimal" : algorithm} Trace ---`);
-    }
-    for (let step = 0; step < pages.length; step++) {
-        const page = pages[step];
-        const hitIndex = findIndex(frames, page);
-        const isHit = hitIndex !== -1;
-
-        if (isHit) {
-            hits++;
-            if (algorithm === "LRU") lastUsed[hitIndex] = step;
-        } else {
-            faults++;
-            let target: number;
-            if (algorithm === "FIFO") {
-                target = nextIndex;
-                nextIndex = (nextIndex + 1) % frameCount;
-            } else {
-                target = findIndex(frames, EMPTY);
-                if (target === -1 && algorithm === "LRU") {
-                    target = 0;
-                    for (let i = 1; i < frameCount; i++) {
-                        if (lastUsed[i] < lastUsed[target]) target = i;
-                    }
-                } else if (target === -1) {
-                    let farthestUse = -1;
-                    for (let i = 0; i < frameCount; i++) {
-                        let nextUse = pages.length;
-                        for (let j = step + 1; j < pages.length; j++) {
-                            if (pages[j] === frames[i]) {
-                                nextUse = j;
-                                break;
-                            }
-                        }
-                        if (nextUse === pages.length) {
-                            target = i;
-                            break;
-                        }
-                        if (nextUse > farthestUse) {
-                            farthestUse = nextUse;
-                            target = i;
-                        }
-                    }
-                }
-            }
-            frames[target] = page;
-            if (algorithm === "LRU") lastUsed[target] = step;
-        }
-
-        if (showTrace) {
-            const stepText = String(step + 1).padStart(2, " ");
-            const pageText = String(page).padStart(2, " ");
-            console.log(`Step ${stepText} | Page ${pageText} | ${printFrames(frames)} | ${isHit ? "Hit" : "Fault"}`);
-        }
-    }
-    return { frames, hits, faults };
+    if (showTrace) console.log(`\n--- ${algorithm === "OPTIMAL" ? "Optimal" : algorithm} Trace ---`);
+    const onStep = (step: number, page: number, frames: number[], isHit: boolean): void => {
+        if (!showTrace) return;
+        const stepText = String(step + 1).padStart(2, " ");
+        const pageText = String(page).padStart(2, " ");
+        console.log(`Step ${stepText} | Page ${pageText} | ${printFrames(frames)} | ${isHit ? "Hit" : "Fault"}`);
+    };
+    return policies[algorithm].simulate(pages, frameCount, onStep);
 }
 
 function printStandaloneSummary(name: string, result: Result, total: number): void {
