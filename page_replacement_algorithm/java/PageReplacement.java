@@ -70,7 +70,7 @@ public final class PageReplacement {
         return -1;
     }
 
-    private static void printFrames(int[] frames) {
+    static void printFrames(int[] frames) {
         System.out.print("[");
         for (int page : frames) {
             if (page == EMPTY) System.out.print(" .");
@@ -86,66 +86,12 @@ public final class PageReplacement {
 
     private static Result simulate(int[] pages, int frameCount, Algorithm algorithm,
                                    boolean showTrace) {
-        int[] frames = new int[frameCount];
-        int[] lastUsed = new int[frameCount];
-        java.util.Arrays.fill(frames, EMPTY);
-        java.util.Arrays.fill(lastUsed, -1);
-        int nextIndex = 0, hits = 0, faults = 0;
-
-        if (showTrace) System.out.println("\n--- " + algorithmName(algorithm) + " Trace ---");
-        for (int step = 0; step < pages.length; step++) {
-            int page = pages[step];
-            int hitIndex = findIndex(frames, page);
-            boolean isHit = hitIndex != -1;
-
-            if (isHit) {
-                hits++;
-                if (algorithm == Algorithm.LRU) lastUsed[hitIndex] = step;
-            } else {
-                faults++;
-                int target;
-                if (algorithm == Algorithm.FIFO) {
-                    target = nextIndex;
-                    nextIndex = (nextIndex + 1) % frameCount;
-                } else {
-                    target = findIndex(frames, EMPTY);
-                    if (target == -1 && algorithm == Algorithm.LRU) {
-                        target = 0;
-                        for (int i = 1; i < frameCount; i++) {
-                            if (lastUsed[i] < lastUsed[target]) target = i;
-                        }
-                    } else if (target == -1) {
-                        int farthestUse = -1;
-                        for (int i = 0; i < frameCount; i++) {
-                            int nextUse = pages.length;
-                            for (int j = step + 1; j < pages.length; j++) {
-                                if (pages[j] == frames[i]) {
-                                    nextUse = j;
-                                    break;
-                                }
-                            }
-                            if (nextUse == pages.length) {
-                                target = i;
-                                break;
-                            }
-                            if (nextUse > farthestUse) {
-                                farthestUse = nextUse;
-                                target = i;
-                            }
-                        }
-                    }
-                }
-                frames[target] = page;
-                if (algorithm == Algorithm.LRU) lastUsed[target] = step;
-            }
-
-            if (showTrace) {
-                System.out.printf("Step %2d | Page %2d | ", step + 1, page);
-                printFrames(frames);
-                System.out.println(" | " + (isHit ? "Hit" : "Fault"));
-            }
+        switch (algorithm) {
+            case FIFO: return FIFO.simulate(pages, frameCount, showTrace);
+            case LRU: return LRU.simulate(pages, frameCount, showTrace);
+            case OPTIMAL: return Optimal.simulate(pages, frameCount, showTrace);
+            default: throw new IllegalArgumentException("Unknown algorithm");
         }
-        return new Result(frames, hits, faults);
     }
 
     private static void printStandaloneSummary(String name, Result result, int total) {
